@@ -39,7 +39,10 @@ def main():
 	print_msg("Building CEF...")
 	os.chdir(cefRoot)
 	mkdir("build",cd=True)
-	cmake_configure("..",generator,["-DCMAKE_BUILD_TYPE=Release"])
+	cmake_args = ["-DCMAKE_BUILD_TYPE=Release"]
+	if platform == "win32":
+		cmake_args += ["-DCMAKE_C_COMPILER=clang-cl", "-DCMAKE_CXX_COMPILER=clang-cl"]
+	cmake_configure("..",generator,cmake_args)
 	cmake_build("Release",["libcef_dll_wrapper"])
 
 	copy_prebuilt_binaries(cefRoot +"/Release", "cef")
