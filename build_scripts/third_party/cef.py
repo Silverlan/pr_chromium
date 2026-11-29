@@ -36,6 +36,23 @@ def main():
 		if patchData:
 			print_msg("Patching CEF...")
 			patchData.apply(1,cefRoot)
+
+	if platform == "win32":
+		# Remove /MP and /WX from CEF to avoid build errors
+		unsupported_flags = ["/MP", "/WX"]
+		vars_file = Path(cefRoot) /"cmake" /"cef_variables.cmake"
+		lines = vars_file.read_text(encoding="utf-8").splitlines(keepends=True)
+
+		patched_lines = []
+		for line in lines:
+			flag = line.split("#")[0].strip()
+			if flag not in unsupported_flags:
+				patched_lines.append(line)
+
+		if len(patched_lines) != len(lines):
+			print_msg("Patching CEF compiler flags for clang-cl...")
+			vars_file.write_text("".join(patched_lines), encoding="utf-8")
+
 	print_msg("Building CEF...")
 	os.chdir(cefRoot)
 	mkdir("build",cd=True)
